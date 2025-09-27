@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - FreshMart</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/shop.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shopping-basket"></i>
+                    <span>FreshMart</span>
+                </div>
+                
+                <nav class="nav desktop-nav">
+                    <div class="search-container">
+                        <input type="text" placeholder="Search for products..." class="search-input" id="searchInput">
+                        <button class="search-btn"><i class="fas fa-search"></i></button>
+                        <div class="search-suggestions" id="searchSuggestions"></div>
+                    </div>
+                    
+                    <div class="nav-links">
+                        <a href="index.html" class="nav-link">Home</a>
+                        <a href="shop.html" class="nav-link active">Shop</a>
+                        <a href="offers.html" class="nav-link">Offers</a>
+                        <a href="orders.html" class="nav-link">My Orders</a>
+                        <a href="profile.html" class="nav-link">Profile</a>
+                    </div>
+                    
+                    <div class="header-actions">
+                        <button class="theme-toggle" id="themeToggle">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <a href="cart.html" class="cart-link">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-count" id="cartCount">0</span>
+                        </a>
+                    </div>
+                </nav>
+                
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <div class="container">
+            <nav class="breadcrumb-nav">
+                <a href="index.html">Home</a>
+                <i class="fas fa-chevron-right"></i>
+                <span>Shop</span>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Shop Content -->
+    <main class="shop-main">
+        <div class="container">
+            <div class="shop-header-main">
+                <h1>Shop All Products</h1>
+                <p>Discover fresh groceries and everyday essentials</p>
+            </div>
+            <div class="shop-layout">
+                <!-- Sidebar Filters -->
+                <aside class="filters-sidebar">
+                    <div class="filters-header">
+                        <h3>Filters</h3>
+                        <button class="clear-filters" id="clearFilters">Clear All</button>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>Categories</h4>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" value="fruits" name="category"> Fruits</label>
+                            <label><input type="checkbox" value="vegetables" name="category"> Vegetables</label>
+                            <label><input type="checkbox" value="dairy" name="category"> Dairy</label>
+                            <label><input type="checkbox" value="snacks" name="category"> Snacks</label>
+                            <label><input type="checkbox" value="beverages" name="category"> Beverages</label>
+                            <label><input type="checkbox" value="household" name="category"> Household</label>
+                            <label><input type="checkbox" value="personal-care" name="category"> Personal Care</label>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>Price Range</h4>
+                        <div class="price-range">
+                            <input type="range" min="0" max="50" value="50" class="price-slider" id="priceRange">
+                            <div class="price-values">
+                                <span>$0</span>
+                                <span id="maxPrice">$50</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>Rating</h4>
+                        <div class="rating-filter">
+                            <label><input type="radio" name="rating" value="4"> 4+ Stars</label>
+                            <label><input type="radio" name="rating" value="3"> 3+ Stars</label>
+                            <label><input type="radio" name="rating" value="2"> 2+ Stars</label>
+                            <label><input type="radio" name="rating" value="all"> All Ratings</label>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <h4>Special</h4>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" name="special" value="organic"> Organic</label>
+                            <label><input type="checkbox" name="special" value="sale"> On Sale</label>
+                            <label><input type="checkbox" name="special" value="instock"> In Stock</label>
+                        </div>
+                    </div>
+                </aside>
+                
+                <!-- Products Area -->
+                <div class="products-area">
+                    <div class="shop-header">
+                        <div class="results-info">
+                            <span id="resultsCount">Showing 1-21 of 21 products</span>
+                        </div>
+                        <div class="shop-controls">
+                            <select class="sort-select" id="sortSelect">
+                                <option value="featured">Featured</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                                <option value="rating">Best Rating</option>
+                                <option value="newest">Newest</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="products-grid" id="productsGrid">
+                        <!-- Products loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+<script src="scripts/main.js"></script>
+<script src="scripts/shop.js"></script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/profile.css">
+    <style>
+        body {
+            background: #f5f7fa;
+        }
+        .checkout-container {
+            max-width: 480px;
+            margin: 48px auto;
+            background: #fff;
+            padding: 32px 28px 28px 28px;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+        }
+        .checkout-title {
+            font-size: 2.2rem;
+            margin-bottom: 28px;
+            text-align: center;
+            font-weight: 700;
+            color: #28a745;
+        }
+        .checkout-summary {
+            margin-bottom: 28px;
+            background: #eafaf1;
+            border-radius: 12px;
+            padding: 18px 16px;
+            box-shadow: 0 1px 6px rgba(40,167,69,0.08);
+        }
+        .checkout-summary h3 {
+            font-size: 1.2rem;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+        #order-items {
+            margin-bottom: 10px;
+        }
+        #order-items li {
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1rem;
+            color: #333;
+        }
+        #order-items li:last-child {
+            border-bottom: none;
+        }
+        #order-total {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #28a745;
+        }
+        .checkout-form label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 500;
+            color: #28a745;
+        }
+        .checkout-form input, .checkout-form select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 18px;
+            border: 1px solid #b6e2c6;
+            border-radius: 6px;
+            font-size: 1rem;
+            background: #f6fff8;
+            transition: border-color 0.2s;
+        }
+        .checkout-form input:focus, .checkout-form select:focus {
+            border-color: #28a745;
+            outline: none;
+        }
+        #upi-section {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 10px 8px;
+            margin-bottom: 18px;
+            border: 1px solid #e0e7ef;
+        }
+        .checkout-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg,#28a745 60%,#218838 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(40,167,69,0.08);
+            transition: background 0.2s;
+        }
+        .checkout-btn:hover {
+            background: linear-gradient(90deg,#218838 60%,#28a745 100%);
+        }
+        #checkout-message {
+            margin-top: 20px;
+            font-size: 1.05rem;
+            color: #d32f2f;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="checkout-container">
+        <h2 class="checkout-title">Checkout</h2>
+        <div class="checkout-summary">
+            <h3>Order Summary</h3>
+            <ul id="order-items">
+                <!-- Items will be populated by JS -->
+            </ul>
+            <p><strong>Total:</strong> <span id="order-total">₹0.00</span></p>
+        </div>
+        <form class="checkout-form" id="checkoutForm">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" required>
+
+            <label for="address">Address</label>
+            <input type="text" id="address" name="address" required>
+
+            <label for="payment">Payment Method</label>
+            <select id="payment" name="payment" required>
+                <option value="card">Credit/Debit Card</option>
+                <option value="upi">UPI</option>
+                <option value="cod">Cash on Delivery</option>
+            </select>
+            <div id="upi-section" style="display:none; margin-bottom:16px;">
+                <label for="upiId">UPI ID</label>
+                <input type="text" id="upiId" name="upiId" placeholder="example@upi">
+            </div>
+
+            <button type="submit" class="checkout-btn">Place Order</button>
+        </form>
+        <div id="checkout-message" style="margin-top:20px;"></div>
+    </div>
+    <script>
+        // Load cart items from localStorage (freshmart_cart) and calculate total
+        function loadOrderSummary() {
+            let cart = JSON.parse(localStorage.getItem('freshmart_cart')) || [];
+            let orderItems = document.getElementById('order-items');
+            let orderTotal = document.getElementById('order-total');
+            orderItems.innerHTML = '';
+            let total = 0;
+            cart.forEach(item => {
+                let price = parseFloat(item.price) || 0;
+                let quantity = parseInt(item.quantity) || 0;
+                let itemTotal = price * quantity;
+                let li = document.createElement('li');
+                li.textContent = `${item.name} x${quantity} - ₹${itemTotal.toFixed(2)}`;
+                orderItems.appendChild(li);
+                total += itemTotal;
+            });
+            orderTotal.textContent = `₹${total.toFixed(2)}`;
+        }
+        loadOrderSummary();
+
+        // Show/hide UPI section based on payment method
+        document.getElementById('payment').addEventListener('change', function() {
+            const upiSection = document.getElementById('upi-section');
+            if (this.value === 'upi') {
+                upiSection.style.display = 'block';
+            } else {
+                upiSection.style.display = 'none';
+            }
+
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Collect form data
+            const name = document.getElementById('name').value;
+            const address = document.getElementById('address').value;
+            const payment = document.getElementById('payment').value;
+            const upiId = payment === 'upi' ? document.getElementById('upiId').value.trim() : '';
+            if (payment === 'upi' && (!upiId || !upiId.includes('@'))) {
+                document.getElementById('checkout-message').textContent = 'Please enter a valid UPI ID.';
+                return;
+            }
+            // Get cart and total
+            let cart = JSON.parse(localStorage.getItem('freshmart_cart')) || [];
+            let total = cart.reduce((sum, item) => sum + (parseFloat(item.price) || 0) * (parseInt(item.quantity) || 0), 0);
+            // Send order to backend
+            fetch('/Fp/Backend/add_order.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({
+                    name,
+                    address,
+                    payment,
+                    upiId,
+                    items: JSON.stringify(cart),
+                    total
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    if (payment === 'upi') {
+                        // Redirect to payment simulation page with amount
+                        localStorage.removeItem('freshmart_cart');
+                        window.location.href = `payment.html?amount=${encodeURIComponent(total.toFixed(2))}`;
+                    } else {
+                        showSuccessPage();
+                        setTimeout(function() {
+                            window.location.href = 'orders.html';
+                        }, 2000);
+                        localStorage.removeItem('freshmart_cart');
+                        loadOrderSummary();
+                    }
+                } else {
+                    document.getElementById('checkout-message').textContent = 'Order failed: ' + (data.error || 'Unknown error');
+                }
+            })
+            .catch(() => {
+                document.getElementById('checkout-message').textContent = 'Order failed: Network error';
+            });
+        });
+
+        // Success page with green tick animation
+        function showSuccessPage() {
+            const container = document.querySelector('.checkout-container');
+            container.innerHTML = `
+                <div style="text-align:center; padding:40px 0;">
+                    <svg width="100" height="100" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="#eafaf1" stroke="#28a745" stroke-width="4"/>
+                        <polyline points="30,55 45,70 70,40" fill="none" stroke="#28a745" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                            <animate attributeName="stroke-dasharray" from="0,100" to="100,0" dur="1s" fill="freeze" />
+                        </polyline>
+                    </svg>
+                    <h2 style="color:#28a745; margin-top:24px;">Your order has been placed successfully!</h2>
+                </div>
+            `;
+        }
+
+        // ...existing code... (saveOrderDetails removed, not needed)
+        // Success page with green tick animation
+        function showSuccessPage() {
+            const container = document.querySelector('.checkout-container');
+            container.innerHTML = `
+                <div style="text-align:center; padding:40px 0;">
+                    <svg width="100" height="100" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="#eafaf1" stroke="#28a745" stroke-width="4"/>
+                        <polyline points="30,55 45,70 70,40" fill="none" stroke="#28a745" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                            <animate attributeName="stroke-dasharray" from="0,100" to="100,0" dur="1s" fill="freeze" />
+                        </polyline>
+                    </svg>
+                    <h2 style="color:#28a745; margin-top:24px;">Your order has been placed successfully!</h2>
+                </div>
+            `;
+        }
+        });
+    </script>
+</body>
+</html>
